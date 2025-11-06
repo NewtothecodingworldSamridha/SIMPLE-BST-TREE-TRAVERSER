@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Binary Search Tree (BST) Visualizer</title>
+    <style>
+        /* Basic styling for better readability and layout */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #e0f2f7; /* Light blue background */
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .controls, .visualizer, .output-log, .traversal-results {
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .controls {
+            flex: 1;
+            min-width: 300px;
+            max-width: 400px;
+        }
+
+        .visualizer {
+            flex: 2;
+            min-width: 450px;
+            max-width: 700px;
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            border: 2px dashed #a7d9ed;
+            overflow: auto;
+        }
+
+        .output-log, .traversal-results {
+            width: 100%;
+            max-width: 1120px;
+        }
+
+        h2 {
+            color: #34495e;
+            margin-top: 0;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group label {
+            min-width: 60px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .input-group input[type="number"] {
+            flex-grow: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .btn-group {
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        button {
+            background-color: #3498db;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.2s ease;
+            flex: 1;
+            min-width: 100px;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        button.clear-btn {
+            background-color: #e74c3c;
+        }
+        button.clear-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        button.traversal-btn {
+             background-color: #2ecc71; /* Green */
+        }
+        button.traversal-btn:hover {
+             background-color: #27ae60;
+        }
+
+        button.util-btn {
+            background-color: #f39c12; /* Orange for utility functions */
+        }
+        button.util-btn:hover {
+            background-color: #e67e22;
+        }
+
+        #log {
+            background-color: #ecf0f1;
+            border: 1px solid #ddd;
+            padding: 10px;
+            min-height: 50px;
+            max-height: 150px;
+            overflow-y: auto;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .traversal-output {
+            padding: 5px 0;
+            border-bottom: 1px dotted #ccc;
+        }
+        .traversal-output:last-child {
+            border-bottom: none;
+        }
+        .traversal-output strong {
+            display: inline-block;
+            width: 100px;
+        }
+
+        .tree-representation pre {
+            /* Style the text representation output */
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+            text-align: left;
+            margin: 0;
+            padding: 0;
+            white-space: pre;
+            width: 100%;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                align-items: center;
+            }
+            .controls, .visualizer, .output-log, .traversal-results {
+                width: 95%;
+                max-width: unset;
+            }
+            .visualizer {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Interactive Binary Search Tree (BST) Visualizer 🌲</h1>
+    <p>Enter numbers to build your BST, then perform various operations.</p>
+
+    <div class="container">
+        
+        <div class="controls">
+            <h2>Operations</h2>
+            <div class="input-group">
+                <label for="insertValue">Insert:</label>
+                <input type="number" id="insertValue" placeholder="Enter number" min="1">
+                <button onclick="insertNode()">Add</button>
+            </div>
+            <div class="input-group">
+                <label for="searchValue">Search:</label>
+                <input type="number" id="searchValue" placeholder="Enter number" min="1">
+                <button onclick="searchNode()">Find</button>
+            </div>
+            <div class="input-group">
+                <label for="deleteValue">Delete:</label>
+                <input type="number" id="deleteValue" placeholder="Enter number" min="1">
+                <button onclick="deleteNode()">Remove</button>
+            </div>
+            <div class="btn-group">
+                <button onclick="clearTree()" class="clear-btn">Clear Tree</button>
+                <button onclick="generateRandomTree()">Random Tree</button>
+            </div>
+        </div>
+
+        
+        <div class="visualizer">
+            <h2>Tree Visualization (Text Representation)</h2>
+            <div id="tree-canvas" class="tree-representation">
+                </div>
+        </div>
+
+        
+        <div class="traversal-results">
+            <h2>Traversal & Utility</h2>
+            <div class="btn-group">
+                <button onclick="performTraversal('inorder')" class="traversal-btn">Inorder</button>
+                <button onclick="performTraversal('preorder')" class="traversal-btn">Preorder</button>
+                <button onclick="performTraversal('postorder')" class="traversal-btn">Postorder</button>
+                <button onclick="findMinMax('min')" class="util-btn">Find Min</button>
+                <button onclick="findMinMax('max')" class="util-btn">Find Max</button>
+            </div>
+            <div class="traversal-output"><strong>Inorder:</strong> <span id="inorder-output">—</span></div>
+            <div class="traversal-output"><strong>Preorder:</strong> <span id="preorder-output">—</span></div>
+            <div class="traversal-output"><strong>Postorder:</strong> <span id="postorder-output">—</span></div>
+            <div class="traversal-output"><strong>Min Value:</strong> <span id="min-output">—</span></div>
+            <div class="traversal-output"><strong>Max Value:</strong> <span id="max-output">—</span></div>
+        </div>
+
+        
+        <div class="output-log">
+            <h2>Activity Log</h2>
+            <pre id="log">Waiting for your actions...</pre>
+        </div>
+
+    </div>
+
+    <script>
+        // --- 1. BST Node and Tree Classes ---
+
+        class Node {
+            constructor(value) {
+                this.value = value;
+                this.left = null;
+                this.right = null;
+            }
+        }
+
+        class BST {
+            constructor() {
+                this.root = null;
+            }
+
+            // --- Core Recursive Methods ---
+
+            // Helper for recursive insertion
+            insertNode(node, value) {
+                if (node === null) {
+                    return new Node(value);
+                }
+
+                if (value < node.value) {
+                    node.left = this.insertNode(node.left, value);
+                } else if (value > node.value) {
+                    node.right = this.insertNode(node.right, value);
+                }
+                // If value is equal, do nothing (ignoring duplicates)
+                return node;
+            }
+
+            insert(value) {
+                this.root = this.insertNode(this.root, value);
+            }
+
+            // Helper for recursive search
+            search(node, value) {
+                if (node === null) {
+                    return null;
+                }
+                if (value < node.value) {
+                    return this.search(node.left, value);
+                } else if (value > node.value) {
+                    return this.search(node.right, value);
+                } else {
+                    return node; // Value found
+                }
+            }
+            
+            // --- Min/Max Finding Methods ---
+            
+            // Min is the leftmost node
+            findMin(node) {
+                if (node === null) return null;
+                while (node.left !== null) {
+                    node = node.left;
+                }
+                return node.value;
+            }
+
+            // Max is the rightmost node
+            findMax(node) {
+                if (node === null) return null;
+                while (node.right !== null) {
+                    node = node.right;
+                }
+                return node.value;
+            }
+
+
+            // Helper for finding the minimum node in a subtree (used for deletion)
+            findMinNode(node) {
+                while (node && node.left !== null) {
+                    node = node.left;
+                }
+                return node;
+            }
+
+            // Helper for recursive deletion
+            deleteNode(node, value) {
+                if (node === null) {
+                    return null;
+                }
+
+                if (value < node.value) {
+                    node.left = this.deleteNode(node.left, value);
+                    return node;
+                } else if (value > node.value) {
+                    node.right = this.deleteNode(node.right, value);
+                    return node;
+                } else {
+                    // Case 1: Node with only one child or no child
+                    if (node.left === null) {
+                        return node.right;
+                    } else if (node.right === null) {
+                        return node.left;
+                    }
+
+                    // Case 2: Node with two children
+                    let temp = this.findMinNode(node.right); // Find in-order successor
+                    node.value = temp.value; // Copy the successor's content to this node
+                    // Delete the in-order successor (which has at most one child)
+                    node.right = this.deleteNode(node.right, temp.value);
+                    return node;
+                }
+            }
+
+            delete(value) {
+                this.root = this.deleteNode(this.root, value);
+            }
+
+            // Traversal Helpers (collecting results into an array)
+            inorderTraverse(node, result) {
+                if (node !== null) {
+                    this.inorderTraverse(node.left, result);
+                    result.push(node.value);
+                    this.inorderTraverse(node.right, result);
+                }
+            }
+            preorderTraverse(node, result) {
+                if (node !== null) {
+                    result.push(node.value);
+                    this.preorderTraverse(node.left, result);
+                    this.preorderTraverse(node.right, result);
+                }
+            }
+            postorderTraverse(node, result) {
+                if (node !== null) {
+                    this.postorderTraverse(node.left, result);
+                    this.postorderTraverse(node.right, result);
+                    result.push(node.value);
+                }
+            }
+        }
+
+        // --- 2. Global State and DOM Interaction ---
+
+        let bst = new BST(); // Instantiate the BST class
+
+        // --- Core BST Operations (Connected to Buttons) ---
+
+        function insertNode() {
+            const inputElement = document.getElementById('insertValue');
+            const value = parseInt(inputElement.value);
+
+            if (isNaN(value)) {
+                logMessage("Please enter a valid number to insert.", "error");
+                return;
+            }
+
+            bst.insert(value);
+            logMessage(`Inserted node with value: **${value}**`);
+            inputElement.value = ''; // Clear input
+            updateAllOutputs();
+        }
+
+        function searchNode() {
+            const inputElement = document.getElementById('searchValue');
+            const value = parseInt(inputElement.value);
+
+            if (isNaN(value)) {
+                logMessage("Please enter a valid number to search.", "error");
+                return;
+            }
+
+            const foundNode = bst.search(bst.root, value);
+            if (foundNode) {
+                logMessage(`Search successful: **${value}** was found in the tree.`, "success");
+            } else {
+                logMessage(`Search failed: **${value}** not found in the tree.`, "error");
+            }
+            inputElement.value = ''; // Clear input
+        }
+
+        function deleteNode() {
+            const inputElement = document.getElementById('deleteValue');
+            const value = parseInt(inputElement.value);
+
+            if (isNaN(value)) {
+                logMessage("Please enter a valid number to delete.", "error");
+                return;
+            }
+
+            // Check if the node exists before attempting to delete
+            if (!bst.search(bst.root, value)) {
+                logMessage(`Deletion failed: **${value}** not found.`, "error");
+                inputElement.value = '';
+                return;
+            }
+            
+            bst.delete(value);
+            logMessage(`Deleted node with value: **${value}**`);
+            inputElement.value = ''; // Clear input
+            updateAllOutputs();
+        }
+
+        function clearTree() {
+            logMessage("Clearing the entire tree.");
+            bst.root = null; // Reset the tree root
+            updateAllOutputs();
+        }
+
+        function generateRandomTree() {
+            clearTree();
+            const numNodes = Math.floor(Math.random() * 8) + 5; // 5 to 12 nodes
+            logMessage(`Generating a random tree with **${numNodes}** nodes.`);
+            
+            for (let i = 0; i < numNodes; i++) {
+                const value = Math.floor(Math.random() * 99) + 1; // 1 to 99
+                bst.insert(value);
+                logMessage(`  Inserted: ${value}`, "system");
+            }
+            updateAllOutputs();
+        }
+
+        // --- Utility Functions (Find Min/Max) ---
+
+        function findMinMax(type) {
+            if (bst.root === null) {
+                logMessage(`Cannot find ${type} in an empty tree.`, "error");
+                document.getElementById('min-output').textContent = '—';
+                document.getElementById('max-output').textContent = '—';
+                return;
+            }
+
+            let result;
+            if (type === 'min') {
+                result = bst.findMin(bst.root);
+                document.getElementById('min-output').textContent = result;
+                document.getElementById('max-output').textContent = '—'; // Clear max output
+            } else { // type === 'max'
+                result = bst.findMax(bst.root);
+                document.getElementById('max-output').textContent = result;
+                document.getElementById('min-output').textContent = '—'; // Clear min output
+            }
+            
+            logMessage(`Find ${type} successful: The value is **${result}**`, "success");
+        }
+
+
+        // --- Traversal Operations ---
+        const traversalFunctions = {
+            inorder: (tree) => {
+                const result = [];
+                tree.inorderTraverse(tree.root, result);
+                return result.join(' ');
+            },
+            preorder: (tree) => {
+                const result = [];
+                tree.preorderTraverse(tree.root, result);
+                return result.join(' ');
+            },
+            postorder: (tree) => {
+                const result = [];
+                tree.postorderTraverse(tree.root, result);
+                return result.join(' ');
+            }
+        };
+
+        function performTraversal(type) {
+            logMessage(`Performing **${type}** traversal.`);
+            if (bst.root === null) {
+                logMessage("The tree is empty. Nothing to traverse.", "error");
+                clearTraversalOutputs();
+                return;
+            }
+
+            const result = traversalFunctions[type](bst);
+
+            switch(type) {
+                case 'inorder': document.getElementById('inorder-output').textContent = result; break;
+                case 'preorder': document.getElementById('preorder-output').textContent = result; break;
+                case 'postorder': document.getElementById('postorder-output').textContent = result; break;
+            }
+            logMessage(`Traversal result: ${result}`, "system");
+        }
+
+        // --- 3. UI Update Functions ---
+
+        function updateAllOutputs() {
+            updateVisualization();
+            clearTraversalOutputs(true); // Clear all outputs, including Min/Max
+        }
+        
+        // Simplistic text visualization of the tree structure
+        function getSimpleTextTree(node, indent = 0) {
+            if (!node) return "";
+            
+            let str = "";
+            // Process Right side first for a top-down view (Root on the left)
+            str += getSimpleTextTree(node.right, indent + 8);
+            
+            // Print current node
+            str += " ".repeat(indent) + "— " + node.value + "\n";
+            
+            // Process Left side
+            str += getSimpleTextTree(node.left, indent + 8);
+            
+            return str;
+        }
+        
+        function updateVisualization() {
+            const treeCanvas = document.getElementById('tree-canvas');
+            if (bst.root === null) {
+                treeCanvas.innerHTML = '<p><em>Your Binary Search Tree is empty. Insert a number to begin!</em></p>';
+                treeCanvas.style.textAlign = 'center';
+                treeCanvas.style.fontFamily = 'inherit';
+            } else {
+                const treeText = getSimpleTextTree(bst.root);
+                treeCanvas.innerHTML = `<pre>${treeText}</pre>`;
+                treeCanvas.style.textAlign = 'left';
+            }
+        }
+
+        function logMessage(message, type = "info") {
+            const logElement = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            let color = "#333";
+            if (type === "error") color = "#e74c3c";
+            if (type === "success") color = "#27ae60";
+            if (type === "system") color = "#8e44ad";
+            
+            logElement.innerHTML += `<span style="color: ${color};">[${timestamp}] ${message}</span>\n`;
+            logElement.scrollTop = logElement.scrollHeight; // Scroll to bottom
+        }
+
+        function clearTraversalOutputs(clearMinMax = false) {
+            document.getElementById('inorder-output').textContent = '—';
+            document.getElementById('preorder-output').textContent = '—';
+            document.getElementById('postorder-output').textContent = '—';
+            if (clearMinMax) {
+                document.getElementById('min-output').textContent = '—';
+                document.getElementById('max-output').textContent = '—';
+            }
+        }
+
+        // Initial setup
+        document.addEventListener('DOMContentLoaded', () => {
+            updateAllOutputs();
+            logMessage("Welcome to the BST Visualizer! Start by inserting a number.");
+        });
+
+    </script>
+
+</body>
+</html>
